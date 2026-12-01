@@ -2,22 +2,31 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import AstroPWA from '@vite-pwa/astro'
+import { readdirSync } from 'node:fs'
+
+// Idiomas = archivos de src/i18n/idiomas/ (es.js, en.js...). El espanol es el de por defecto.
+const IDIOMA_DEFECTO = 'es'
+const IDIOMAS = readdirSync(new URL('./src/i18n/idiomas/', import.meta.url))
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => f.slice(0, -3))
+const OTROS = IDIOMAS.filter((l) => l !== IDIOMA_DEFECTO)
 
 // Paginas privadas que no deben aparecer en el sitemap
 const PRIVADAS = ['/admin', '/backoffice', '/carrito', '/checkout', '/mis-pedidos', '/login', '/registro']
 
 // Quita el prefijo de idioma ('/en/carrito' -> '/carrito') para comparar con PRIVADAS
-const sinPrefijo = (ruta) => ruta.replace(/^\/en(?=\/|$)/, '') || '/'
+const PREFIJO = new RegExp(`^/(${OTROS.join('|')})(?=/|$)`)
+const sinPrefijo = (ruta) => (OTROS.length ? ruta.replace(PREFIJO, '') : ruta) || '/'
 
 export default defineConfig({
   site: 'https://vinilosecommerce.netlify.app',
   build: {
     inlineStylesheets: 'always'
   },
-  // i18n nativo de Astro: espanol sin prefijo (/producto) e ingles con prefijo (/en/producto)
+  // i18n nativo de Astro: espanol sin prefijo (/producto) y los demas con prefijo (/en/producto)
   i18n: {
-    defaultLocale: 'es',
-    locales: ['es', 'en'],
+    defaultLocale: IDIOMA_DEFECTO,
+    locales: IDIOMAS,
     routing: {
       prefixDefaultLocale: false
     }
@@ -25,8 +34,8 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      // Agrega los <xhtml:link hreflang> entre la version es y la en de cada pagina
-      i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } },
+      // Agrega los <xhtml:link hreflang> entre las versiones de cada pagina
+      i18n: { defaultLocale: IDIOMA_DEFECTO, locales: Object.fromEntries(IDIOMAS.map((l) => [l, l])) },
       filter: (page) => !PRIVADAS.some((ruta) => sinPrefijo(new URL(page).pathname).startsWith(ruta)),
     }),
     AstroPWA({

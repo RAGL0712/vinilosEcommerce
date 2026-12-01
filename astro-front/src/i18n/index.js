@@ -3,13 +3,23 @@
 import { ui } from './ui.js'
 
 export const DEFAULT_LOCALE = 'es'
-export const LOCALES = ['es', 'en']
 
-// Código que ven los buscadores (hreflang, og:locale) y las APIs de formato
-export const HREFLANG = { es: 'es', en: 'en' }
-export const OG_LOCALE = { es: 'es_MX', en: 'en_US' }
-export const FORMATO = { es: 'es-MX', en: 'en-US' }
-export const NOMBRE_IDIOMA = { es: 'Español', en: 'English' }
+// Los idiomas salen de los archivos de src/i18n/idiomas/ (el de por defecto va primero)
+export const LOCALES = Object.keys(ui).sort((a, b) =>
+  a === DEFAULT_LOCALE ? -1 : b === DEFAULT_LOCALE ? 1 : a.localeCompare(b)
+)
+
+// Datos de cada idioma, tomados del bloque _info de su diccionario
+const info = (campo) => Object.fromEntries(LOCALES.map((l) => [l, ui[l]._info?.[campo] ?? l]))
+export const HREFLANG = info('hreflang') // buscadores (hreflang)
+export const OG_LOCALE = info('og') // vista previa al compartir (og:locale)
+export const FORMATO = info('formato') // fechas y dinero (toLocaleString)
+export const NOMBRE_IDIOMA = info('nombre') // nombre en el selector
+
+// Para las paginas de src/pages/[...idioma]/: una ruta por idioma
+// (el de por defecto sin prefijo: /producto | los demas con prefijo: /en/producto)
+export const rutasPorIdioma = () =>
+  LOCALES.map((l) => ({ params: { idioma: l === DEFAULT_LOCALE ? undefined : l } }))
 
 // Diccionario del idioma (si piden uno que no existe, cae al español)
 export const t = (locale) => ui[locale] ?? ui[DEFAULT_LOCALE]

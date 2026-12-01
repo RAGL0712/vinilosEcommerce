@@ -1,0 +1,10 @@
+---
+import Vista from '../../views/MisPedidos.astro'
+import { rutasPorIdioma } from '../../i18n/index.js'
+
+// Una version por idioma: /mis-pedidos y /en/mis-pedidos (se detectan de src/i18n/idiomas/)
+export function getStaticPaths() {
+  return rutasPorIdioma()
+}
+---
+<Vista />
