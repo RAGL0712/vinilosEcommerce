@@ -2,13 +2,11 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import AstroPWA from '@vite-pwa/astro'
-import { readdirSync } from 'node:fs'
+import { ui } from './src/i18n/ui.js'
 
-// Idiomas = archivos de src/i18n/idiomas/ (es.js, en.js...). El espanol es el de por defecto.
+// Idiomas = bloques de src/i18n/ui.js (es, en...). El espanol es el de por defecto.
 const IDIOMA_DEFECTO = 'es'
-const IDIOMAS = readdirSync(new URL('./src/i18n/idiomas/', import.meta.url))
-  .filter((f) => f.endsWith('.js'))
-  .map((f) => f.slice(0, -3))
+const IDIOMAS = Object.keys(ui)
 const OTROS = IDIOMAS.filter((l) => l !== IDIOMA_DEFECTO)
 
 // Paginas privadas que no deben aparecer en el sitemap
@@ -36,7 +34,6 @@ export default defineConfig({
     sitemap({
       // Agrega los <xhtml:link hreflang> entre las versiones de cada pagina
       i18n: { defaultLocale: IDIOMA_DEFECTO, locales: Object.fromEntries(IDIOMAS.map((l) => [l, l])) },
-      filter: (page) => !PRIVADAS.some((ruta) => sinPrefijo(new URL(page).pathname).startsWith(ruta)),
     }),
     AstroPWA({
       // Service Worker propio: src/sw.js
